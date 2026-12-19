@@ -22,7 +22,31 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const urlInputs = slots.map(slot => $("#url" + (slot.index + 1)));
-  const sharedVideoIds = [null, null, null];
+
+
+  function applyShareParameter() {
+    const shared = new URLSearchParams(window.location.search).get("s");
+    if (!shared) return;
+    const ids = shared.split(",");
+    if (ids.length > 3 || ids.some(id => !/^[a-zA-Z0-9_-]{11}$/.test(id))) {
+      setStatus("INVALID SHARE URL");
+      setError(0, "?s= の動画IDを確認してください（最大3本・各11文字）。");
+      return;
+    }
+    ids.forEach((id, index) => {
+      urlInputs[index].value = "https://www.youtube.com/shorts/" + id;
+      slots[index].videoId = id;
+    });
+    saveUrls();
+    window.__tripleShortsShareIds = ids;
+  }
+
+  function loadSharedPlayers() {
+    const ids = window.__tripleShortsShareIds;
+    if (!Array.isArray(ids)) return;
+    ids.forEach((id, index) => createPlayer(index, id));
+    setStatus("SHARED SHORTS LOADED");
+  }
 
   function setStatus(message) {
     $("#playerStatus").textContent = message;
@@ -326,11 +350,13 @@
   function startWhenApiReady() {
     if (window.YT && window.YT.Player) {
       setStatus("READY TO PLAY");
+      loadSharedPlayers();
       return;
     }
     window.onYouTubeIframeAPIReady = () => {
       setStatus("READY TO PLAY");
-      slots.forEach((slot, index) => {
+      if (Array.isArray(window.__tripleShortsShareIds)) loadSharedPlayers();
+      else slots.forEach((slot, index) => {
         if (slot.videoId && !slot.player) createPlayer(index, slot.videoId);
       });
     };
@@ -346,6 +372,7 @@
   }
 
   restoreLocalData();
+  applyShareParameter();
   bindEvents();
   startWhenApiReady();
 })();
