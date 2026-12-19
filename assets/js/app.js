@@ -278,6 +278,7 @@
   function pauseAll() {
     slots.forEach(slot => {
       slot.pendingStart = false;
+      slot.pendingRestart = false;
       if (slot.ready && slot.player) slot.player.pauseVideo();
     });
     setStatus("PAUSED");
