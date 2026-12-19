@@ -327,7 +327,12 @@
       setStatus("READY TO PLAY");
       return;
     }
-    window.onYouTubeIframeAPIReady = () => setStatus("READY TO PLAY");
+    window.onYouTubeIframeAPIReady = () => {
+      setStatus("READY TO PLAY");
+      slots.forEach((slot, index) => {
+        if (slot.videoId && !slot.player) createPlayer(index, slot.videoId);
+      });
+    };
     // If the API script was blocked, leave the UI usable and explain the issue on load.
     window.setTimeout(() => {
       if (!window.YT || !window.YT.Player) {
