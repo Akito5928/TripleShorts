@@ -224,7 +224,7 @@
         setSlotState(index, "URLエラー");
       }
     });
-    const available = slots.filter((slot, index) => slot.videoId && !urlInputs[index].value.trim() === false);
+    const available = slots.filter((slot, index) => slot.videoId && urlInputs[index].value.trim());
     if (!available.length) {
       setStatus("URLを入力してください");
       return;
