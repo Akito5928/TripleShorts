@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "tripleshorts.urls.v1";
-  const SETTINGS_KEY = "tripleshorts.settings.v1";
+  const SETTINGS_KEY = "tripleshorts.settings.v2";
   const SAMPLE_URLS = [
     "https://www.youtube.com/shorts/nNbUePyyk3M",
     "https://www.youtube.com/shorts/8QLWAtLpA9Q",
@@ -14,8 +14,8 @@
     videoId: null,
     ready: false,
     loop: true,
-    muted: true,
-    volume: 0,
+    muted: false,
+    volume: 100,
     pendingStart: false
   }));
 
@@ -94,8 +94,8 @@
         if (!item || typeof item !== "object") return;
         const slot = slots[index];
         slot.loop = item.loop !== false;
-        slot.muted = item.muted !== false;
-        slot.volume = Number.isFinite(item.volume) ? Math.max(0, Math.min(100, item.volume)) : 0;
+        slot.muted = item.muted === true;
+        slot.volume = Number.isFinite(item.volume) ? Math.max(0, Math.min(100, item.volume)) : 100;
         $('[data-loop="' + index + '"]').checked = slot.loop;
         $('[data-mute="' + index + '"]').checked = slot.muted;
         $('[data-volume="' + index + '"]').value = String(slot.volume);
