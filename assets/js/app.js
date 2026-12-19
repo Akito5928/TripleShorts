@@ -16,7 +16,8 @@
     loop: true,
     muted: false,
     volume: 100,
-    pendingStart: false
+    pendingStart: false,
+    pendingRestart: false
   }));
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -144,6 +145,7 @@
     slot.videoId = videoId;
     slot.ready = false;
     slot.pendingStart = false;
+    slot.pendingRestart = false;
     setError(index, "");
     setSlotState(index, "読み込み中");
     updateControls(index);
@@ -174,7 +176,12 @@
           if (slot.muted) event.target.mute(); else event.target.unMute();
           setSlotState(index, "再生準備完了");
           updateControls(index);
-          if (slot.pendingStart) {
+          if (slot.pendingRestart) {
+            slot.pendingRestart = false;
+            slot.pendingStart = false;
+            event.target.seekTo(0, true);
+            event.target.playVideo();
+          } else if (slot.pendingStart) {
             slot.pendingStart = false;
             event.target.playVideo();
           }
@@ -233,7 +240,7 @@
     else slot.pendingStart = true;
   }
 
-  function playAll() {
+  function restartAll() {
     let loaded = 0;
     slots.forEach((slot, index) => {
       const raw = urlInputs[index].value.trim();
@@ -256,10 +263,16 @@
     }
     // Keep these calls inside the click gesture so browsers can honor playback requests.
     available.forEach(slot => {
-      if (slot.ready && slot.player) slot.player.playVideo();
-      else slot.pendingStart = true;
+      if (slot.ready && slot.player) {
+        slot.pendingStart = false;
+        slot.player.seekTo(0, true);
+        slot.player.playVideo();
+      } else {
+        slot.pendingStart = false;
+        slot.pendingRestart = true;
+      }
     });
-    setStatus(loaded ? "LOADING 3 SCREENS" : "PLAY REQUEST SENT");
+    setStatus(loaded ? "LOADING FROM BEGINNING" : "RESTART REQUEST SENT");
   }
 
   function pauseAll() {
@@ -341,7 +354,7 @@
       $('[data-mute="' + index + '"]').addEventListener("change", event => setMuted(index, event.target.checked));
       $('[data-loop="' + index + '"]').addEventListener("change", event => setLoop(index, event.target.checked));
     });
-    $("#playAll").addEventListener("click", playAll);
+    $("#playAll").addEventListener("click", restartAll);
     $("#pauseAll").addEventListener("click", pauseAll);
     $("#sampleButton").addEventListener("click", loadSamples);
     $("#clearButton").addEventListener("click", clearAll);
