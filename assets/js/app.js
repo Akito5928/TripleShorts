@@ -211,11 +211,20 @@
   function playAll() {
     let loaded = 0;
     slots.forEach((slot, index) => {
-      if (!slot.videoId) {
-        if (urlInputs[index].value.trim() && loadSlot(index)) loaded++;
+      const raw = urlInputs[index].value.trim();
+      if (!raw) return;
+      try {
+        const requestedId = parseYouTubeUrl(raw);
+        if (requestedId !== slot.videoId) {
+          createPlayer(index, requestedId);
+          loaded++;
+        }
+      } catch (error) {
+        setError(index, error.message);
+        setSlotState(index, "URLエラー");
       }
     });
-    const available = slots.filter(slot => slot.videoId);
+    const available = slots.filter((slot, index) => slot.videoId && !urlInputs[index].value.trim() === false);
     if (!available.length) {
       setStatus("URLを入力してください");
       return;
@@ -225,8 +234,7 @@
       if (slot.ready && slot.player) slot.player.playVideo();
       else slot.pendingStart = true;
     });
-    setStatus("PLAY REQUEST SENT");
-    if (loaded) setStatus("LOADING 3 SCREENS");
+    setStatus(loaded ? "LOADING 3 SCREENS" : "PLAY REQUEST SENT");
   }
 
   function pauseAll() {
