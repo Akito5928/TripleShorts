@@ -22,6 +22,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const urlInputs = slots.map(slot => $("#url" + (slot.index + 1)));
+  const sharedVideoIds = [null, null, null];
 
   function setStatus(message) {
     $("#playerStatus").textContent = message;
